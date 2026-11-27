@@ -6,11 +6,11 @@ event at Five Iron Golf. One response per person; they can change it any time.
 ## Run it
 
 ```bash
-npm install
-npm start
+node server.js
 ```
 
-Then open http://localhost:3030 (set `PORT` to change it).
+Then open http://localhost:3030 (set `PORT` to change it). There are no
+dependencies, so there is nothing to install: plain Node 18 or later.
 
 ## Set the event details
 
@@ -23,14 +23,19 @@ The countdown appears once `startsAt` is set.
 
 | File | Job |
 | --- | --- |
-| `server.js` | Express app and the API routes |
-| `lib/identity.js` | Works out who is responding and sets `req.user` |
+| `server.js` | The whole backend: static files and the API (plain Node `http`) |
+| `lib/identity.js` | Works out who is responding |
 | `lib/store.js` | Saves RSVPs to `data/rsvps.json` |
 | `config/event.js` | Event details |
 | `public/` | The festive page (plain HTML/CSS/JS, no build step) |
 
 API: `GET /api/event`, `GET /api/me`, `GET /api/rsvps`, `PUT /api/rsvp`
 (`{ attending: boolean, note?: string }`).
+
+The app also works behind a proxy that serves it under a path prefix (for
+example `/proxy/3030/`): the page uses relative URLs, the API is matched on the
+end of the path, and static files fall back to a lookup by name. Open it with
+the trailing slash.
 
 ## Who is responding (`AUTH_MODE`)
 
@@ -44,9 +49,10 @@ API: `GET /api/event`, `GET /api/me`, `GET /api/rsvps`, `PUT /api/rsvp`
 
 ## Running on Azure App Service
 
-1. Create a **Linux** Web App with the **Node 22 LTS** (or 20) runtime and
-   deploy this repo. App Service runs `npm install` and `npm start` and sets
-   `PORT` itself.
+1. Create a **Linux** Web App with a **Node 18 or later** runtime, set the
+   startup command to `node server.js`, and deploy this repo (zip deploy,
+   GitHub Actions or local Git). No build or install step is needed. App
+   Service sets `PORT` itself.
 2. In **Settings → Authentication**, add **Microsoft** as the identity
    provider, restricted to your tenant, and set *Restrict access* to
    **Require authentication**.
@@ -66,14 +72,15 @@ Things to know:
 - **Never set `AUTH_MODE=azure` anywhere except behind App Service
   authentication.** The app trusts the `X-MS-CLIENT-PRINCIPAL-*` headers; App
   Service overwrites them, but elsewhere a caller could forge them.
-- **Keep it to one instance.** RSVPs are held in memory and written to one
-  JSON file; scaling out needs `lib/store.js` swapped for a database.
+- **Keep it to one instance** (scale up, not out) and turn on **Always On**.
+  RSVPs are held in memory and written to one JSON file; scaling out needs
+  `lib/store.js` swapped for a database.
 - The heading font comes from Google Fonts. If that is blocked on the
   corporate network it falls back to a system font; self-host it to keep the look.
 
 Test Azure mode locally by faking the headers App Service would send:
 
 ```bash
-AUTH_MODE=azure npm start
+AUTH_MODE=azure node server.js
 curl -H 'X-MS-CLIENT-PRINCIPAL-ID: 123' -H 'X-MS-CLIENT-PRINCIPAL-NAME: you@example.com' localhost:3030/api/me
 ```

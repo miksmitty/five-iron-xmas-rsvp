@@ -18,7 +18,7 @@ async function api(method, url, body) {
 
 /* ---------------- Event details + countdown ---------------- */
 async function loadEvent() {
-  const event = await api('GET', '/api/event');
+  const event = await api('GET', 'api/event');
   $('event-name').textContent = event.name;
   $('event-where').textContent = [event.venue, event.address].filter(Boolean).join(' · ');
   $('rsvp-by').textContent = event.rsvpBy || '';
@@ -52,7 +52,7 @@ async function loadEvent() {
 /* ---------------- Identity ---------------- */
 async function loadMe() {
   try {
-    const { user, rsvp, selfDeclared } = await api('GET', '/api/me');
+    const { user, rsvp, selfDeclared } = await api('GET', 'api/me');
     $('not-you').hidden = !selfDeclared;
     $('who').hidden = true;
     $('rsvp').hidden = false;
@@ -60,12 +60,13 @@ async function loadMe() {
     $('user-name').textContent = user.name;
     $('note').value = (rsvp && rsvp.note) || '';
     showAnswer(rsvp ? rsvp.attending : null);
-    renderList(await api('GET', '/api/rsvps'));
+    renderList(await api('GET', 'api/rsvps'));
   } catch (err) {
     if (err.status !== 401) throw err;
     // With corporate sign-in there is no form: send the browser to log in.
     if (err.loginUrl) {
-      window.location.assign(err.loginUrl);
+      const back = encodeURIComponent(window.location.pathname);
+      window.location.assign(`${err.loginUrl}?post_login_redirect_uri=${back}`);
       return;
     }
     $('who').hidden = false;
@@ -79,7 +80,7 @@ $('who-form').addEventListener('submit', async (e) => {
   const form = new FormData(e.target);
   $('who-error').textContent = '';
   try {
-    await api('POST', '/api/session', { name: form.get('name'), email: form.get('email') });
+    await api('POST', 'api/session', { name: form.get('name'), email: form.get('email') });
     await loadMe();
   } catch (err) {
     $('who-error').textContent = err.message;
@@ -87,7 +88,7 @@ $('who-form').addEventListener('submit', async (e) => {
 });
 
 $('not-you').addEventListener('click', async () => {
-  await api('DELETE', '/api/session');
+  await api('DELETE', 'api/session');
   $('who-form').reset();
   await loadMe();
 });
@@ -119,7 +120,7 @@ async function respond(attending, { noteOnly = false } = {}) {
   const buttons = noteOnly ? [] : [$('btn-yes'), $('btn-no')];
   buttons.forEach((b) => (b.disabled = true));
   try {
-    const { rsvp, summary } = await api('PUT', '/api/rsvp', { attending, note: $('note').value });
+    const { rsvp, summary } = await api('PUT', 'api/rsvp', { attending, note: $('note').value });
     showAnswer(rsvp.attending);
     renderList(summary);
     if (rsvp.attending && !noteOnly) celebrate();
