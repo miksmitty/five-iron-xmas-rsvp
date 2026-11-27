@@ -1,7 +1,8 @@
 # Tee the Halls 🎄⛳ — Xmas at Five Iron RSVP
 
 A small Node.js app where people say whether they're coming to the Christmas
-event at Five Iron Golf. One response per person; they can change it any time.
+event at Five Iron Golf: yes, maybe ("trying to tee it up") or no. One
+response per person; they can change it any time.
 
 ## Run it
 
@@ -14,7 +15,7 @@ dependencies, so there is nothing to install: plain Node 18 or later.
 
 ## Set the event details
 
-Edit `config/event.js` — the date, venue and address are **placeholders**.
+Edit `config/event.js` — the venue and address are still **placeholders**.
 Each value can also come from an environment variable (`EVENT_NAME`,
 `EVENT_STARTS_AT`, `EVENT_VENUE`, `EVENT_ADDRESS`, `EVENT_RSVP_BY`).
 The countdown appears once `startsAt` is set.
@@ -30,7 +31,7 @@ The countdown appears once `startsAt` is set.
 | `public/` | The festive page (plain HTML/CSS/JS, no build step) |
 
 API: `GET /api/event`, `GET /api/me`, `GET /api/rsvps`, `PUT /api/rsvp`
-(`{ attending: boolean, note?: string }`).
+(`{ response: "yes" | "maybe" | "no", note?: string }`).
 
 The app also works behind a proxy that serves it under a path prefix (for
 example `/proxy/3030/`): the page uses relative URLs, the API is matched on the

@@ -55,11 +55,51 @@
 
       <div class="choices">
         <button class="btn btn-yes" id="btn-yes" type="button" aria-pressed="false">
-          <span class="big" aria-hidden="true">⛳</span>
+          <!-- An elf who watches the cursor and gets excited as it gets close (app.js). -->
+          <svg class="face" id="yes-face" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M12 35 L1 26 L13 44 Z" fill="#f6c9a0" stroke="#a8693a" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M52 35 L63 26 L51 44 Z" fill="#f6c9a0" stroke="#a8693a" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="32" cy="41" r="20" fill="#f6c9a0" stroke="#a8693a" stroke-width="1.5"/>
+            <path d="M13 26 Q20 3 47 5 Q40 11 51 26 Z" fill="#c8102e" stroke="#7d0a1c" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="10" y="22" width="44" height="7" rx="3.5" fill="#fff" stroke="#c9c2b2" stroke-width="1"/>
+            <circle id="elf-bell" cx="48" cy="5" r="3.5" fill="#f4c430" stroke="#8a6500" stroke-width="1"/>
+            <circle id="elf-cheek-l" cx="19" cy="47" r="4" fill="#ff7b8a" opacity="0"/>
+            <circle id="elf-cheek-r" cx="45" cy="47" r="4" fill="#ff7b8a" opacity="0"/>
+            <g stroke="#6b3d14" stroke-width="2" stroke-linecap="round">
+              <line id="elf-brow-l" x1="20" y1="32" x2="28" y2="32"/>
+              <line id="elf-brow-r" x1="36" y1="32" x2="44" y2="32"/>
+            </g>
+            <g fill="#fff" stroke="#3a2a00" stroke-width="1.2">
+              <ellipse id="elf-eye-l" cx="25" cy="39" rx="4.5" ry="4.5"/>
+              <ellipse id="elf-eye-r" cx="39" cy="39" rx="4.5" ry="4.5"/>
+            </g>
+            <circle id="elf-pupil-l" cx="25" cy="39" r="2.2" fill="#1d1d1d"/>
+            <circle id="elf-pupil-r" cx="39" cy="39" r="2.2" fill="#1d1d1d"/>
+            <path id="elf-mouth" d="M27 49 Q32 52 37 49 Z" fill="#7a1f1f" stroke="#7a1f1f" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
           I'm in — tee me up!
         </button>
+        <button class="btn btn-maybe" id="btn-maybe" type="button" aria-pressed="false">
+          <span class="big" aria-hidden="true">🤞</span>
+          Trying to tee it up
+        </button>
         <button class="btn btn-no" id="btn-no" type="button" aria-pressed="false">
-          <span class="big" aria-hidden="true">🥶</span>
+          <!-- Eyes follow the cursor and the face panics as it gets close (app.js). -->
+          <svg class="face" id="no-face" viewBox="0 0 64 64" aria-hidden="true">
+            <circle id="face-skin" cx="32" cy="32" r="30" fill="#ffd34d" stroke="#8a5a00" stroke-width="2"/>
+            <g stroke="#5a3b00" stroke-width="3" stroke-linecap="round">
+              <line id="brow-l" x1="13" y1="17" x2="27" y2="17"/>
+              <line id="brow-r" x1="37" y1="17" x2="51" y2="17"/>
+            </g>
+            <g fill="#fff" stroke="#3a2a00" stroke-width="1.5">
+              <ellipse id="eye-l" cx="21" cy="29" rx="7" ry="7"/>
+              <ellipse id="eye-r" cx="43" cy="29" rx="7" ry="7"/>
+            </g>
+            <circle id="pupil-l" cx="21" cy="29" r="3.2" fill="#1d1d1d"/>
+            <circle id="pupil-r" cx="43" cy="29" r="3.2" fill="#1d1d1d"/>
+            <ellipse id="mouth" cx="32" cy="48" rx="7" ry="1.5" fill="#5a1a1a"/>
+            <path id="sweat" d="M55 9 q5 8 0 10 q-5 -2 0 -10z" fill="#7fd3ff" stroke="#3f9fd6" stroke-width="1" opacity="0"/>
+          </svg>
           Can't make it
         </button>
       </div>
@@ -74,6 +114,7 @@
       <h2>🎅 The Nice List</h2>
       <p class="tally">
         <span class="pill pill-yes"><strong id="count-yes">0</strong> coming</span>
+        <span class="pill pill-maybe"><strong id="count-maybe">0</strong> trying to tee it up</span>
         <span class="pill pill-no"><strong id="count-no">0</strong> can't make it</span>
       </p>
       <ul class="guests" id="guests"></ul>

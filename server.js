@@ -58,14 +58,19 @@ function readJSON(req) {
 
 function summary() {
   const all = store.all();
-  const attending = all
-    .filter((r) => r.attending)
-    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
-    .map((r) => ({ name: r.name, note: r.note }));
+  const guests = (response) =>
+    all
+      .filter((r) => r.response === response)
+      .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
+      .map((r) => ({ name: r.name, note: r.note }));
+  const attending = guests('yes');
+  const maybe = guests('maybe');
   return {
     attending,
+    maybe,
     attendingCount: attending.length,
-    declinedCount: all.length - attending.length,
+    maybeCount: maybe.length,
+    declinedCount: all.length - attending.length - maybe.length,
   };
 }
 
@@ -103,7 +108,7 @@ async function handleApi(req, res, pathname) {
     return sendJSON(res, 200, {
       user,
       selfDeclared: identity.selfDeclared,
-      rsvp: rsvp && { attending: rsvp.attending, note: rsvp.note },
+      rsvp: rsvp && { response: rsvp.response, note: rsvp.note },
     });
   }
 
@@ -111,13 +116,13 @@ async function handleApi(req, res, pathname) {
 
   if (is('PUT', '/api/rsvp')) {
     const body = await readJSON(req);
-    if (typeof body.attending !== 'boolean') {
-      return sendJSON(res, 400, { error: '`attending` must be true or false.' });
+    if (!store.RESPONSES.includes(body.response)) {
+      return sendJSON(res, 400, { error: '`response` must be "yes", "maybe" or "no".' });
     }
     const note = String(body.note || '').trim().slice(0, 140);
-    const saved = store.save(user, { attending: body.attending, note });
+    const saved = store.save(user, { response: body.response, note });
     return sendJSON(res, 200, {
-      rsvp: { attending: saved.attending, note: saved.note },
+      rsvp: { response: saved.response, note: saved.note },
       summary: summary(),
     });
   }
