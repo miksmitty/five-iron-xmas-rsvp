@@ -1,0 +1,17 @@
+{
+  "name": "five-iron-xmas-rsvp",
+  "version": "1.0.0",
+  "description": "Festive RSVP app for the Christmas event at Five Iron Golf",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tee the Halls — Xmas at Five Iron</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <main>
+    <header class="hero">
+      <p class="eyebrow">You're invited</p>
+      <h1>Tee the Halls!</h1>
+      <p class="event-name" id="event-name"></p>
+      <ul class="details">
+        <li><span aria-hidden="true">📅</span> <span id="event-when"></span></li>
+        <li><span aria-hidden="true">📍</span> <span id="event-where"></span></li>
+      </ul>
+      <div class="countdown" id="countdown" hidden>
+        <div><strong id="cd-days">0</strong><span>days</span></div>
+        <div><strong id="cd-hours">0</strong><span>hours</span></div>
+        <div><strong id="cd-mins">0</strong><span>mins</span></div>
+        <div><strong id="cd-secs">0</strong><span>secs</span></div>
+      </div>
+    </header>
+
+    <!-- Shown only when the server doesn't know who you are (interim, pre-SSO). -->
+    <section class="card" id="who" hidden>
+      <h2>First things first — who's swinging?</h2>
+      <form id="who-form">
+        <label>Your name
+          <input name="name" autocomplete="name" maxlength="80" required>
+        </label>
+        <label>Work email
+          <input name="email" type="email" autocomplete="email" maxlength="200" required>
+        </label>
+        <p class="error" id="who-error" role="alert"></p>
+        <button class="btn btn-gold" type="submit">Let's go ⛳</button>
+      </form>
+    </section>
+
+    <section class="card" id="rsvp" hidden>
+      <p class="greeting">
+        Ho ho hello, <strong id="user-name"></strong>!
+        <button class="link" id="not-you" type="button">Not you?</button>
+      </p>
+      <h2 id="rsvp-question">Will you be joining us?</h2>
+      <p class="status" id="rsvp-status" role="status"></p>
+
+      <div class="choices">
+        <button class="btn btn-yes" id="btn-yes" type="button" aria-pressed="false">
+          <span class="big" aria-hidden="true">⛳</span>
+          I'm in — tee me up!
+        </button>
+        <button class="btn btn-no" id="btn-no" type="button" aria-pressed="false">
+          <span class="big" aria-hidden="true">🥶</span>
+          Can't make it
+        </button>
+      </div>
+
+      <label class="note-label">Add a festive message <small>(optional — everyone can see it)</small>
+        <input id="note" maxlength="140" placeholder="e.g. Bringing my worst Christmas jumper">
+      </label>
+      <p class="rsvp-by" id="rsvp-by"></p>
+    </section>
+
+    <section class="card" id="list" hidden>
+      <h2>🎅 The Nice List</h2>
+      <p class="tally">
+        <span class="pill pill-yes"><strong id="count-yes">0</strong> coming</span>
+        <span class="pill pill-no"><strong id="count-no">0</strong> can't make it</span>
+      </p>
+      <ul class="guests" id="guests"></ul>
+      <p class="empty" id="empty" hidden>Nobody yet — be the first on the tee!</p>
+    </section>
+
+    <footer>Fa-la-la-la-<em>FORE!</em> 🏌️🎄</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
