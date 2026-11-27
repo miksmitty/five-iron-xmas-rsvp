@@ -12,7 +12,9 @@ app.use(identity.middleware);
 identity.routes(app);
 
 function requireUser(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'not_identified' });
+  if (!req.user) {
+    return res.status(401).json({ error: 'not_identified', loginUrl: identity.loginUrl });
+  }
   next();
 }
 
@@ -35,6 +37,7 @@ app.get('/api/me', requireUser, (req, res) => {
   const rsvp = store.get(req.user.id);
   res.json({
     user: req.user,
+    selfDeclared: identity.selfDeclared,
     rsvp: rsvp && { attending: rsvp.attending, note: rsvp.note },
   });
 });
@@ -55,5 +58,5 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const port = Number(process.env.PORT) || 3030;
 app.listen(port, () => {
-  console.log(`🎄 Five Iron Xmas RSVP running at http://localhost:${port}`);
+  console.log(`🎄 Five Iron Xmas RSVP running at http://localhost:${port} (AUTH_MODE=${identity.mode})`);
 });

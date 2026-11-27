@@ -32,21 +32,48 @@ The countdown appears once `startsAt` is set.
 API: `GET /api/event`, `GET /api/me`, `GET /api/rsvps`, `PUT /api/rsvp`
 (`{ attending: boolean, note?: string }`).
 
-## Moving to corporate login
+## Who is responding (`AUTH_MODE`)
 
-Today people type their name and email, which is stored in a cookie. That is
-self-declared and **not secure** — fine for a trial, not for production.
+`lib/identity.js` is the only file that decides who the respondent is.
 
-Only `lib/identity.js` needs to change:
+- `AUTH_MODE=form` (default): people type their name and email, stored in a
+  cookie. Self-declared and **not secure** — for trying the app out only.
+- `AUTH_MODE=azure`: uses Azure App Service built-in authentication with
+  Microsoft Entra ID. The name/email form and "Not you?" button disappear and
+  each person's RSVP is tied to their Entra account.
 
-1. Replace `middleware` so it sets `req.user = { id, name, email }` from your
-   login (OIDC/Entra ID/Okta session, or headers from an authenticating proxy).
-2. Make `routes` a no-op (removes `POST`/`DELETE /api/session`).
-3. Remove the "Not you?" button in `public/index.html`.
+## Running on Azure App Service
 
-The page only shows the name/email form when `GET /api/me` returns 401, so it
-disappears on its own once every request arrives already signed in.
+1. Create a **Linux** Web App with the **Node 22 LTS** (or 20) runtime and
+   deploy this repo. App Service runs `npm install` and `npm start` and sets
+   `PORT` itself.
+2. In **Settings → Authentication**, add **Microsoft** as the identity
+   provider, restricted to your tenant, and set *Restrict access* to
+   **Require authentication**.
+3. In **Settings → Environment variables**, add:
 
-Also worth doing for the corporate move: put `data/` on persistent storage (or
-swap `lib/store.js` for a database), and self-host the heading font if external
-Google Fonts requests are blocked (it falls back to a system font otherwise).
+   | Name | Value |
+   | --- | --- |
+   | `AUTH_MODE` | `azure` |
+   | `DATA_DIR` | `/home/data` |
+   | `EVENT_STARTS_AT` etc. | optional, or edit `config/event.js` |
+
+`/home` is App Service's persistent storage, so `DATA_DIR=/home/data` keeps
+RSVPs across restarts and redeploys. Without it they are lost on redeploy.
+
+Things to know:
+
+- **Never set `AUTH_MODE=azure` anywhere except behind App Service
+  authentication.** The app trusts the `X-MS-CLIENT-PRINCIPAL-*` headers; App
+  Service overwrites them, but elsewhere a caller could forge them.
+- **Keep it to one instance.** RSVPs are held in memory and written to one
+  JSON file; scaling out needs `lib/store.js` swapped for a database.
+- The heading font comes from Google Fonts. If that is blocked on the
+  corporate network it falls back to a system font; self-host it to keep the look.
+
+Test Azure mode locally by faking the headers App Service would send:
+
+```bash
+AUTH_MODE=azure npm start
+curl -H 'X-MS-CLIENT-PRINCIPAL-ID: 123' -H 'X-MS-CLIENT-PRINCIPAL-NAME: you@example.com' localhost:3030/api/me
+```

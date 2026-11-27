@@ -10,6 +10,7 @@ async function api(method, url, body) {
   if (!res.ok) {
     const err = new Error((data && data.error) || `Request failed (${res.status})`);
     err.status = res.status;
+    err.loginUrl = data && data.loginUrl;
     throw err;
   }
   return data;
@@ -51,7 +52,8 @@ async function loadEvent() {
 /* ---------------- Identity ---------------- */
 async function loadMe() {
   try {
-    const { user, rsvp } = await api('GET', '/api/me');
+    const { user, rsvp, selfDeclared } = await api('GET', '/api/me');
+    $('not-you').hidden = !selfDeclared;
     $('who').hidden = true;
     $('rsvp').hidden = false;
     $('list').hidden = false;
@@ -61,6 +63,11 @@ async function loadMe() {
     renderList(await api('GET', '/api/rsvps'));
   } catch (err) {
     if (err.status !== 401) throw err;
+    // With corporate sign-in there is no form: send the browser to log in.
+    if (err.loginUrl) {
+      window.location.assign(err.loginUrl);
+      return;
+    }
     $('who').hidden = false;
     $('rsvp').hidden = true;
     $('list').hidden = true;
