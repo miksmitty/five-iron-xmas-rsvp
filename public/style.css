@@ -175,7 +175,17 @@ input:focus-visible, .btn:focus-visible, .link:focus-visible {
   outline: 4px solid var(--pine);
   outline-offset: 2px;
 }
-.choices.answered .btn[aria-pressed="false"] { opacity: 0.45; }
+/* The other answers stay clearly clickable: only slightly quieter. */
+.choices.answered .btn[aria-pressed="false"] { opacity: 0.78; }
+.choices .btn[aria-pressed="true"]::after {
+  content: "✓ Your answer";
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+}
+.change-hint { margin: -8px 0 18px; font-size: 0.9rem; color: var(--muted); }
 
 .status { min-height: 1.4em; margin: 0; font-weight: 600; color: var(--fairway); }
 .status.declined { color: var(--holly); }

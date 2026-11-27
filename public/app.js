@@ -100,17 +100,17 @@ const ANSWERS = {
   yes: {
     button: 'btn-yes',
     heading: "You're on the Nice List! 🎉",
-    status: 'See you on the tee. Changed your mind? Just tap another button.',
+    status: 'See you on the tee!',
   },
   maybe: {
     button: 'btn-maybe',
     heading: 'Fingers crossed! 🤞',
-    status: "We've pencilled you in. Tap \"I'm in\" once you've teed it up.",
+    status: "We've pencilled you in — let us know once you've teed it up.",
   },
   no: {
     button: 'btn-no',
     heading: "We'll miss you! 🎄",
-    status: 'Mulligans are allowed — tap "I\'m in" any time if plans change.',
+    status: 'Mulligans are allowed if your plans change.',
   },
 };
 const answerButtons = () => Object.values(ANSWERS).map((a) => $(a.button));
@@ -121,6 +121,7 @@ function showAnswer(response) {
     $(answer.button).setAttribute('aria-pressed', String(key === currentAnswer));
   }
   document.querySelector('.choices').classList.toggle('answered', currentAnswer !== null);
+  $('change-hint').hidden = currentAnswer === null;
 
   const status = $('rsvp-status');
   status.classList.toggle('declined', currentAnswer === 'no');
